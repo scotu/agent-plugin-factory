@@ -5,7 +5,7 @@ description: Run a Codex agent as pstack's second model family in Claude Code. R
 
 # pstack Codex executor
 
-Codex is pstack's second model family in Claude Code. A role value `codex <model> <effort>` runs here, and so does a non-Claude slug (`grok-*`, `cursor-grok-*`, `composer-*`, `gpt-*`) when Codex is available. In the slug case, Codex uses its own configured default model and you pass no model. `pstack-economy` decides when a seat goes to Codex. This skill covers how to run it.
+Codex is pstack's second model family in Claude Code. A role value `codex <model> <effort>` runs here, and so does a non-Claude slug (`gemini-*`, `grok-*`, `cursor-grok-*`, `composer-*`, `gpt-*`) when Codex is available. In the slug case, Codex uses its own configured default model and you pass no model. `pstack-economy` decides when a seat goes to Codex. This skill covers how to run it.
 
 ## Available
 
