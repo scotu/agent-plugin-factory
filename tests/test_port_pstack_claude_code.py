@@ -61,7 +61,7 @@ class PortTest(unittest.TestCase):
         text = (self.out / "docs" / "harness" / "claude-code.md").read_text()
         self.assertIn("## More Cursor names", text)
         for name in ("`cursor-team-kit`", "`deslop`", "`control-ui`", "`control-cli`", "`/create-skill`", "`/loop`",
-                     "`/visualize`", "A Project worker"):
+                     "`/visualize`", "`/orchestrate`", "A Project worker"):
             self.assertIn(name, text)
         self.assertNotIn("orchestrate.md", text)
         self.assertLess(text.index("## More Cursor names"), text.index("## Codex"))

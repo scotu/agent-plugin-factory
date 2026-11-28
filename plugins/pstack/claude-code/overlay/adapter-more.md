@@ -12,6 +12,7 @@ Upstream's tables above leave these out.
 | `/create-skill` (Cursor built-in) | Write `SKILL.md` with `name` and `description` frontmatter in `.claude/skills/<name>/` or `~/.claude/skills/<name>/`. Its YAML and writing rules: kebab-case `name` matching the folder, and a `description` that says what the skill does and when to use it. Its draft, test and iterate loop and its description-optimization loop: use a skill-creator skill if the session has one, otherwise read the draft through once yourself. |
 | `/loop` (Cursor built-in) | Claude Code's own `/loop`, which has the same idea. Give it a check that can pass or fail. |
 | `/visualize` (Cursor's chart renderer) | Not available. Draw numbers as a Mermaid `xychart-beta` or `pie` block, or give them in one sentence. |
+| `/orchestrate` | pstack has no such skill, and the separate `orchestrate` plugin is not installed. For multi-agent work use poteto-mode's Autopilot-full or Autopilot-stack playbook, or the **figure-it-out** skill. |
 | `allow_multiple: true` on `AskQuestion` | `multiSelect: true` on `AskUserQuestion`. |
 | Matching a transcript by its first JSONL line | Match the first `type: user` record. In Claude Code the first lines are metadata. |
 | The agent's store ("path in the system prompt") | `~/.claude/pstack-programs/<program>/`, the program dir that `pstack-economy`'s Audit tick uses. Decision trails, subagent records, and the store's `docs/` live there. Create it if it is missing. |
