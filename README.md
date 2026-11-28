@@ -74,7 +74,7 @@ Known limits:
 - Named Cursor agents become delegated tasks.
 - Cursor cloud agents and `cursor-team-kit` have no Hermes equivalent.
 - `disable-model-invocation` is ignored.
-- `poteto-mode/scripts` need `bun`, `node` and `gh`.
+- `poteto-mode/scripts` need `bun` and `gh`.
 
 ## pstack on Claude Code
 
