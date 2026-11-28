@@ -12,10 +12,9 @@ Upstream's tables above leave these out.
 | `/create-skill` (Cursor built-in) | Write `SKILL.md` with `name` and `description` frontmatter in `.claude/skills/<name>/` or `~/.claude/skills/<name>/`. Its YAML and writing rules: kebab-case `name` matching the folder, and a `description` that says what the skill does and when to use it. Its draft, test and iterate loop and its description-optimization loop: use a skill-creator skill if the session has one, otherwise read the draft through once yourself. |
 | `/loop` (Cursor built-in) | Claude Code's own `/loop`, which has the same idea. Give it a check that can pass or fail. |
 | `/visualize` (Cursor's chart renderer) | Not available. Draw numbers as a Mermaid `xychart-beta` or `pie` block, or give them in one sentence. |
-| `/orchestrate` | poteto-mode's Orchestrate playbook (`playbooks/orchestrate.md`). The separate `orchestrate` plugin is not installed. |
 | `allow_multiple: true` on `AskQuestion` | `multiSelect: true` on `AskUserQuestion`. |
 | Matching a transcript by its first JSONL line | Match the first `type: user` record. In Claude Code the first lines are metadata. |
-| The agent's store ("path in the system prompt") | `~/.claude/pstack-programs/<program>/`, the program dir that `pstack-economy`'s Audit tick uses. Decision trails, subagent records, orchestrate's project folder, and the store's `docs/` live there. Create it if it is missing. |
+| The agent's store ("path in the system prompt") | `~/.claude/pstack-programs/<program>/`, the program dir that `pstack-economy`'s Audit tick uses. Decision trails, subagent records, and the store's `docs/` live there. Create it if it is missing. |
 | `pstack/<path>`, `git show origin/main:pstack/<path>` | `<pstack>/<path>`, read locally. "Re-read the playbook from trunk" means re-read the installed copy. |
 | A Cursor restart | A Claude Code session that ends or restarts. Its subagents and background tasks are gone; worktrees and pushed branches remain. |
 | Nested subagents (a sub-coordinator spawning workers) | If a subagent cannot spawn subagents of its own, the coordinator spawns every worker, and sub-coordinators become tracks it keeps in its records. |
@@ -29,6 +28,7 @@ Upstream's tables above leave these out.
 | The Project tracker (`notes.md`) and the Project store | `notes.md` and the files beside it in the program dir, `~/.claude/pstack-programs/<program>/`. |
 | PR and CI event subscriptions | The background watcher from `pstack-economy`'s Audit tick. It exits when a head moves, checks change, or a bot comments, and costs nothing while nothing changes. List each PR in `owners.tsv`. |
 | A Cursor Project (one persistent coordinator thread) | One long-lived Claude Code session per program, with worktree subagents. |
+| A Project worker | A subagent that session spawns with the `Agent` tool. Its kickoff still opens with the `worker.md` line. |
 | `/in-cloud` | `isolation: "worktree"` on the `Agent` call. |
 | `/add-plugin pstack`, Customize in the sidebar, `/plugin marketplace add cursor/plugins` | `claude plugin marketplace add scotu/pstack-claude-code`, then `claude plugin install pstack@scotu-pstack`. This fork, not upstream's marketplace. |
 | `/make-bot-ui` | Not in this build. It drives Cursor Automations (routines and webhooks), which Claude Code does not have. |
