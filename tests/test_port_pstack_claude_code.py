@@ -38,6 +38,21 @@ class PortTest(unittest.TestCase):
         load_hook(HERE)(self.src, self.out, self.ctx)
         return json.loads((self.out / ".claude-plugin" / "plugin.json").read_text())
 
+    def test_clean_builds_have_identical_contents(self):
+        def snapshot():
+            return {
+                path.relative_to(self.out): path.read_bytes()
+                for path in self.out.rglob("*") if path.is_file()
+            }
+
+        self.run_port()
+        first = snapshot()
+        self.out = self.out.with_name("second")
+        self.out.mkdir()
+        self.ctx = Context("pstack", "claude-code", HERE, SHA, "main")
+        self.run_port()
+        self.assertEqual(first, snapshot())
+
     def test_manifest_has_no_version_and_names_upstream(self):
         manifest = self.run_port()
         self.assertNotIn("version", manifest)
