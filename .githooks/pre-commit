@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+snapshot=$(mktemp -d)
+trap 'rm -rf "$snapshot"' EXIT
+git checkout-index --all --prefix="$snapshot/"
+(cd "$snapshot" && sh scripts/check-pr.sh --fast)
+sh scripts/scan-staged.sh

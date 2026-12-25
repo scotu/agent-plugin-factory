@@ -102,3 +102,9 @@ Known limitations are tracked as [GitHub issues labeled `known-issue`](https://g
 ## License
 
 MIT. pstack is MIT, Copyright (c) 2026 Lauren Tan. See `LICENSE`.
+
+## Before a PR
+
+Run `sh scripts/check-pr.sh` with Git and Python 3.12.10 (CI) or Python 3.15.2 (local). It runs unittest discovery with local Git transport and isolated Git configuration. The staged hook runs just the two port fixture suites. The Claude Code fixture checks that two fresh destinations produce the same file paths and bytes. Neither suite needs a GitHub token or a live build repository. Keep real upstream sync and publishing outside these checks.
+
+Run `sh .githooks/pre-commit` to check the staged snapshot and scan staged changes with Gitleaks 8.30.1. Install with `brew install gitleaks`. With no existing hook manager, use `git -c core.hooksPath=.githooks commit` for one commit. In a dedicated clone use `git config core.hooksPath .githooks` to enable both commit and merge hooks. That setting affects linked worktrees. If hooks already exist, chain these scripts in the existing manager instead of replacing it.
