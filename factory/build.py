@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import audit, config, ledger, upstream
-from .gitutil import git, has_branch, is_dirty, ok, run
+from .gitutil import diff_names, git, has_branch, is_dirty, ok, run
 from .new import LEDGER, clone_path
 
 MANIFESTS = {"hermes": "plugin.json", "claude-code": ".claude-plugin/plugin.json"}
@@ -132,13 +132,13 @@ def sync(root: Path, name: str, target: str, ref: str | None = None) -> SyncResu
     built = git(clone, "rev-parse", "HEAD")
 
     git(clone, "switch", "-q", "main")
-    changed = git(clone, "diff", "--name-only", before, built).split() if before != built else []
+    changed = diff_names(clone, before, built) if before != built else []
     text = (clone / LEDGER).read_text() if (clone / LEDGER).exists() else ""
     result = SyncResult(clone, sha, built, reviews=ledger.touched(ledger.parse(text), changed))
     merge = run(clone, "merge", "--no-ff", "-q", "refs/heads/upstream", "-m", f"merge upstream {label} @ {sha[:12]}")
     result.main = git(clone, "rev-parse", "HEAD")
     if merge.returncode:
-        result.conflicts = git(clone, "diff", "--name-only", "--diff-filter=U").split()
+        result.conflicts = diff_names(clone, "--diff-filter=U")
         if not result.conflicts:
             raise SyncError(f"merge into main failed in {clone}:\n{(merge.stderr or merge.stdout).strip()}")
         return result
