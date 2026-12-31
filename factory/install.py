@@ -34,3 +34,11 @@ def claude_code_installed(plugins_json: Path, plugin_id: str) -> list[tuple[str,
     cache = plugins_json.parent / "cache" / marketplace / name
     live = [d for d in cache.iterdir() if d.is_dir() and not (d / ".orphaned_at").exists()] if cache.is_dir() else []
     return [("cache", max(live, key=lambda d: d.stat().st_mtime).name)] if live else []
+
+
+def shared_skills(plugin_key: str) -> list[tuple[str, str]]:
+    """Read the revision pinned by the shared Codex and Pi installer."""
+    stamp = Path.home() / ".agents" / "skills" / plugin_key / ".pstack-revision"
+    if not stamp.is_file():
+        return []
+    return [("codex+pi", stamp.read_text().strip())]
