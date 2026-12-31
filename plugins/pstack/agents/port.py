@@ -123,6 +123,8 @@ Use the host adapter and economy policy. Read [the worker brief](worker.md) and 
 
 """)
         text = replace(text, "Not in pstack:", "## Playbooks", "Use the host’s available tools for scheduling, UI checks and skill authoring.\n\n")
+        text = text.replace("mention once that a Custom Mode keeps it on", "explain how to invoke it again for a new task")
+        text = text.replace("https://github.com/cursor/plugins/blob/main/pstack/", "https://github.com/scotu/pstack-agents/blob/main/")
         text = text.replace("a Grok Bot over a webhook", "a bot through an existing webhook")
         text = re.sub(r"^\| The mode stopped applying.*", "| The mode stopped applying | Invoke the mode at the start of each new task using the host adapter. |", text, flags=re.M)
         text = text.replace("as cloud agents", "in isolated worktrees")
