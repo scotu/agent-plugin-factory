@@ -112,9 +112,16 @@ if __name__ == "__main__":
     unittest.main()
 
 
-AUDIT_SH = """# Transcripts dir: ~/.cursor/projects/<slugified-repo-path>/agent-transcripts.
-slug=$(printf '%s' "$main_wt" | sed 's#^/##; s#/#-#g')
-transcripts="$HOME/.cursor/projects/$slug/agent-transcripts"
+AUDIT_SH = r"""#!/usr/bin/env bash
+repo="."
+# The base drives
+git rev-parse --verify
+# GNU coreutils
+# PR state
+# Transcripts dir: ~/.cursor/projects/<slugified-repo-path>/agent-transcripts.
+echo "# base: $base"
+# Most recent chat
+printf "%s\t%s"
 """
 
 
@@ -162,9 +169,11 @@ class PortTreeTest(PortTest):
         self.add("skills/poteto-mode/scripts/worktree-audit.sh", AUDIT_SH)
         self.run_port()
         text = (self.out / "skills" / "poteto-mode" / "scripts" / "worktree-audit.sh").read_text()
-        self.assertIn('transcripts="$HOME/.claude/projects/$slug"', text)
-        self.assertIn("sed 's#[/.]#-#g'", text)
-        self.assertNotIn(".cursor/projects", text.split("\n", 1)[1])
+        self.assertIn('worktree-history.py" claude-code', text)
+        self.assertNotIn(".cursor/projects", text)
+        self.assertNotIn("bucket=safe", text)
+        helper = self.out / "skills/poteto-mode/scripts/worktree-history.py"
+        self.assertIn("CLAUDE_CONFIG_DIR", helper.read_text())
 
     def test_worktree_audit_patch_fails_loudly_when_upstream_moves(self):
         self.add("skills/poteto-mode/scripts/worktree-audit.sh", "transcripts=elsewhere\n")

@@ -8,3 +8,5 @@ Check only the current workflow's child records and tool calls. If actual file r
 Read project `.agents/pstack-models.md` before personal `~/.agents/pstack-models.md`. Use supported role overrides only. If a preference cannot be honored, inherit the parent and disclose the fallback. Use the host’s available planning and question tools or a checklist and plain questions.
 
 For recall and personal mode authoring, use only authorized current-workspace history. Verify each record’s workspace before reading it. If the host cannot establish scope, use the active conversation or user-supplied records. For live checks use the project driver or a suitable available tool, and report missing capabilities.
+
+For worktree cleanup, run the shared audit with Python 3. It reads workspace metadata from Codex and Pi session stores. Confirm active sessions with the operator. Missing history requires review.

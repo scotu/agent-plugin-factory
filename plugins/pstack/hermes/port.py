@@ -13,6 +13,8 @@ import os
 import re
 import shutil
 
+from plugins.pstack.shared.portable import adapt_worktrees, remove_bot_links
+
 PLUGIN_KEY = "pstack"
 # setup-pstack is replaced by the overlay; make-bot-ui is platform-specific
 # (dr-eggbot ships its own Hermes version).
@@ -82,6 +84,8 @@ def port(src, out, ctx):
 
     shutil.copy2(src / "LICENSE", out / "LICENSE")
     shutil.copy2(src / "README.md", out / "UPSTREAM-README.md")
+    adapt_worktrees(out, ctx.target)
+    remove_bot_links(out)
     relink(out, src, ctx.upstream_sha)
     (out / "plugin.json").write_text(json.dumps({
         "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
