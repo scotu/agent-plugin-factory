@@ -1,6 +1,6 @@
 # agent-plugin-factory
 
-Builds upstream agent plugins for the agents we use, with personal customizations that survive upstream updates. The targets are [Hermes](https://hermes-agent.nousresearch.com/) and Claude Code.
+Builds upstream agent plugins for the agents we use, with personal customizations that survive upstream updates. The targets are [Hermes](https://hermes-agent.nousresearch.com/), Claude Code, and a shared Codex and Pi skill tree.
 
 | Plugin | Upstream | Build repo |
 |---|---|---|
@@ -57,11 +57,11 @@ hermes -p <profile> plugins install file://$PWD/builds/hermes/<plugin> --enable
 
 ## pstack on Codex and Pi
 
-The shared `agents` target builds arena, no-prose and statechart from Cursor's pstack tree.
+The shared `agents` target builds the full catalog from Cursor's pstack tree.
 The factory checks skill names, descriptions and local Markdown links. Keep the release's
 `skills/` and `docs/` together under `~/.agents/skills/pstack/`. The chezmoi installer pins
 the audited main commit and records it in `.pstack-revision` for factory status.
-Use `$arena`, `$no-prose` or `$statechart` in Codex and `/skill:<name>` in Pi.
+Use `$<name>` in Codex and `/skill:<name>` in Pi. Start with `poteto-help` for the catalog.
 See the host adapters and the shared economy policy in the release's `docs/`.
 
 ## pstack on Hermes
