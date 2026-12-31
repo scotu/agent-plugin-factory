@@ -28,7 +28,8 @@ def adapt_worktrees(out, target):
     text = text.replace("repo=\"", 'scripts=$(cd "$(dirname "$0")" && pwd -P) || exit 1\nrepo="', 1)
     text = replace(text, "# The base drives", "git rev-parse --verify", "# Use local refs only. An audit must not change the repository.\n")
     text = replace(text, "# GNU coreutils", "# PR state", "")
-    text = replace(text, "# Transcripts dir:", 'echo "# base:', f'''history=$(mktemp) || exit 1
+    text = replace(text, "# Transcripts dir:", 'echo "# base:', f'''now=$(date +%s)
+history=$(mktemp) || exit 1
 trap 'rm -f "$prs" "$history"' EXIT
 roots=()
 while IFS= read -r wt; do roots+=("$wt"); done < <(git worktree list --porcelain | sed -n 's/^worktree //p')
@@ -60,7 +61,7 @@ python3 "$scripts/worktree-history.py" {target} "${{roots[@]}}" > "$history" ||
     text = text.replace("LAST_CHAT", "LAST_SESSION")
     text = text.replace("while read -r wt;", "while IFS= read -r wt;")
     text = text.replace('rm -f "$prs"\n', '')
-    audit.write_text(text)
+    audit.write_text(text.rstrip() + "\n")
     shutil.copy2(Path(__file__).with_name("worktree-history.py"), scripts)
     play = out / "skills/poteto-mode/playbooks/worktree-cleanup.md"
     if play.exists():
