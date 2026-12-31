@@ -57,11 +57,14 @@ def port(src, out, ctx):
             text = text.replace(f"**principle-{principle}** skill", f"[{principle}](../../docs/{principle}.md)")
         if name == "setup-pstack":
             text = (ctx.here / "setup.md").read_text()
-        skill.write_text(adapt(name, text))
+        skill.write_text(adapt(name, text).rstrip() + "\n")
         if "disable-model-invocation: true" in text:
             # Keep explicit invocation for upstream opt-in workflows.
             (dest / "agents").mkdir(exist_ok=True)
             (dest / "agents/openai.yaml").write_text("policy:\n  allow_implicit_invocation: false\n")
+    worker = out / "skills/poteto-mode/worker.md"
+    if worker.exists():
+        worker.write_text("Follow the host’s permissions and the operator’s scope. External writes require authorization.\n\n" + worker.read_text())
     for reference in (out / "skills/poteto-help/references").glob("*.md"):
         text = reference.read_text().replace("`/loop`", "the available watcher").replace("/loop until done", "work until the checks pass")
         reference.write_text(text)
@@ -134,7 +137,13 @@ Use the host adapter and economy policy. Read [the worker brief](worker.md) and 
 def adapt_playbooks(folder):
     for path in folder.glob("*.md"):
         text = path.read_text()
-        if path.stem == "session-pickup":
+        if path.stem == "worktree-cleanup":
+            text = replace(text, "3. Verify usage", "4. Pause", "3. Check authorized workspace records for active work. Preserve every path with uncertain ownership or usage.\n")
+            text = replace(text, "5. Prune", "**Reply:**", """5. Get explicit approval for each exact removal. Use ordinary git worktree removal on clean, confirmed paths. Keep untracked files, ignored artifacts and active worktrees. Report blocked paths.
+6. Inventory simulator and cache usage separately. Remove only individually approved items.
+
+""")
+        elif path.stem == "session-pickup":
             text = replace(text, "1. Locate the prior", "2. Reconstruct", "1. Read the prior trail from the current workspace’s authorized session, a supplied transcript or a pushed branch. Start with the latest decisions.\n")
         elif path.stem == "autonomous-run":
             text = replace(text, "2. Pick the wake", "3. Each iteration", "2. Use an available event watcher for CI or a merge. Without one, wait in the foreground or checkpoint and report the pending event. Ask before repeated polling.\n")
