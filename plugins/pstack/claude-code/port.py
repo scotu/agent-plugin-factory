@@ -20,6 +20,8 @@ import os
 import re
 import shutil
 
+from plugins.pstack.shared.portable import adapt_worktrees, remove_bot_links
+
 MARKETPLACE = "scotu-pstack"
 ADAPTER = "docs/harness/claude-code.md"
 UPSTREAM_BLOB = "https://github.com/cursor/plugins/blob/{sha}/harness/pstack/claude-code/{path}"
@@ -37,14 +39,6 @@ BANNER = ("> **This is scotu/pstack-claude-code**, pstack built for Claude Code.
           "It runs lean by default (`skills/pstack-economy`): the panel and lane widths described here are the "
           "go-wide forms, used when you approve them for a task. Cursor-only features map to Claude Code through "
           "`docs/harness/claude-code.md`.\n\n")
-TRANSCRIPTS = (
-    "slug=$(printf '%s' \"$main_wt\" | sed 's#^/##; s#/#-#g')\n"
-    'transcripts="$HOME/.cursor/projects/$slug/agent-transcripts"',
-    "slug=$(printf '%s' \"$main_wt\" | sed 's#[/.]#-#g')\n"
-    'transcripts="$HOME/.claude/projects/$slug"',
-)
-
-
 def relink(out, src, sha):
     for md in out.rglob("*.md"):
         text = md.read_text()
@@ -100,12 +94,6 @@ def port(src, out, ctx):
     for page in [*sorted((out / "docs" / "guide").glob("*.md")), out / "UPSTREAM-README.md"]:
         if page.exists():
             page.write_text(BANNER + page.read_text())
-    audit = out / "skills" / "poteto-mode" / "scripts" / "worktree-audit.sh"
-    if audit.exists():
-        text = audit.read_text()
-        if TRANSCRIPTS[0] not in text:
-            raise RuntimeError("worktree-audit.sh no longer has the Cursor transcripts lookup; update TRANSCRIPTS")
-        audit.write_text(text.replace(TRANSCRIPTS[0], TRANSCRIPTS[1]))
     (out / ".claude-plugin" / "marketplace.json").write_text(json.dumps({
         "name": MARKETPLACE,
         "owner": {"name": "scotu"},
@@ -120,4 +108,6 @@ def port(src, out, ctx):
     extra = "\n".join((ctx.here / "overlay" / name).read_text() for name in ("adapter-more.md", "adapter-codex.md"))
     adapter.write_text(adapter.read_text().rstrip("\n") + "\n\n" + extra)
 
+    adapt_worktrees(out, ctx.target)
+    remove_bot_links(out)
     relink(out, src, ctx.upstream_sha)

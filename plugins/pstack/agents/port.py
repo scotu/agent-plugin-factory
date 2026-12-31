@@ -2,6 +2,8 @@
 import json
 import re
 import shutil
+
+from plugins.pstack.shared.portable import adapt_worktrees
 from pathlib import Path
 
 
@@ -57,6 +59,8 @@ def port(src, out, ctx):
             text = text.replace(f"**principle-{principle}** skill", f"[{principle}](../../docs/{principle}.md)")
         if name == "setup-pstack":
             text = (ctx.here / "setup.md").read_text()
+        elif name == "make-bot-ui":
+            text = (ctx.here / "make-bot-ui.md").read_text()
         skill.write_text(adapt(name, text).rstrip() + "\n")
         if "disable-model-invocation: true" in text:
             # Keep explicit invocation for upstream opt-in workflows.
@@ -76,6 +80,7 @@ def port(src, out, ctx):
 6. Verify actual file reads and contamination from the run-specific evidence described by the adapter. Report leaks, dropouts and missing evidence before any per-protocol analysis. Report all assigned runs.
 """)
     playbook = playbook.replace("Compare to the judge", "If a judge ran, compare to the judge")
+    adapt_worktrees(out, ctx.target)
     (docs / "eval.md").write_text(playbook)
     (out / "skills/poteto-mode/playbooks/eval.md").write_text(playbook)
 
@@ -118,15 +123,25 @@ Use the host adapter and economy policy. Read [the worker brief](worker.md) and 
 
 """)
         text = replace(text, "Not in pstack:", "## Playbooks", "Use the host’s available tools for scheduling, UI checks and skill authoring.\n\n")
+        text = text.replace("a Grok Bot over a webhook", "a bot through an existing webhook")
+        text = re.sub(r"^\| The mode stopped applying.*", "| The mode stopped applying | Invoke the mode at the start of each new task using the host adapter. |", text, flags=re.M)
         text = text.replace("as cloud agents", "in isolated worktrees")
         text = text.replace(", or run them in isolated worktrees, which each get their own machine", "")
         text = re.sub(r"^\| A skill didn't load.*", "| A skill didn’t load | Invoke it explicitly using the host adapter. |", text, flags=re.M)
         text = text.replace("Use the host adapter for invocation.", "Use the [Codex](../../docs/codex.md) or [Pi](../../docs/pi.md) adapter for invocation. Convert slash examples to the host syntax.")
         text = re.sub(r"^.*(?:Cursor's|\[Guide page|\[guide page).*\n", "", text, flags=re.M)
 
-    elif name == "make-bot-ui":
-        text = text.replace("# How to make a bot UI", "# How to make a bot UI\n\nThis workflow requires a Grok Bot and an authorized routine integration. If the integration is unavailable, stop at a local design or use a user-provided webhook. Never invent credentials or publish an endpoint without approval.")
+    elif name == "ketchup":
+        text = text.replace("a chart or diagram from `/visualize`", "a chart drawn from measured data")
+        text = text.replace("a `/visualize` chart for numbers", "a Mermaid chart for numbers or a short numeric summary if charts are unavailable")
+        text = text.replace("Embed screenshots and videos inline when the change is visible, not only as links.", "Embed available screenshots and videos where supported. Otherwise attach the file or provide its path.")
+    elif name == "ketchup-video":
+        text = text.replace("the embedded video", "the video embedded where supported, otherwise attached or linked by path")
+        text = text.replace("Before you embed the video", "Before you share the video")
+    elif name == "teach":
+        text = replace(text, "reach for the image-generation", "A single simple point", "use a generated illustration when available. Otherwise use a labeled Mermaid or text diagram, or an annotated screenshot from the actual application. Build it up one step at a time. ")
     text = text.replace(".cursor/skills/", ".agents/skills/")
+    text = text.replace("`AskQuestion`", "the host’s question tool or a direct question")
     text = text.replace("the todolist tool", "the available planning tool or a checklist")
     text = text.replace("the control skill", "the available project driver")
     text = text.replace("the `poteto-agent`", "the worker")
@@ -137,13 +152,7 @@ Use the host adapter and economy policy. Read [the worker brief](worker.md) and 
 def adapt_playbooks(folder):
     for path in folder.glob("*.md"):
         text = path.read_text()
-        if path.stem == "worktree-cleanup":
-            text = replace(text, "3. Verify usage", "4. Pause", "3. Check authorized workspace records for active work. Preserve every path with uncertain ownership or usage.\n")
-            text = replace(text, "5. Prune", "**Reply:**", """5. Get explicit approval for each exact removal. Use ordinary git worktree removal on clean, confirmed paths. Keep untracked files, ignored artifacts and active worktrees. Report blocked paths.
-6. Inventory simulator and cache usage separately. Remove only individually approved items.
-
-""")
-        elif path.stem == "session-pickup":
+        if path.stem == "session-pickup":
             text = replace(text, "1. Locate the prior", "2. Reconstruct", "1. Read the prior trail from the current workspace’s authorized session, a supplied transcript or a pushed branch. Start with the latest decisions.\n")
         elif path.stem == "autonomous-run":
             text = replace(text, "2. Pick the wake", "3. Each iteration", "2. Use an available event watcher for CI or a merge. Without one, wait in the foreground or checkpoint and report the pending event. Ask before repeated polling.\n")
