@@ -55,6 +55,15 @@ hermes -p <profile> plugins install file://$PWD/builds/hermes/<plugin> --enable
    - The output must contain `plugin.json`.
 3. Run `python3 -m factory sync <name>`, audit the whole tree, `push`, then install it.
 
+## pstack on Codex and Pi
+
+The shared `agents` target builds arena, no-prose and statechart from Cursor's pstack tree.
+The factory checks skill names, descriptions and local Markdown links. Keep the release's
+`skills/` and `docs/` together under `~/.agents/skills/pstack/`. The chezmoi installer pins
+the audited main commit and records it in `.pstack-revision` for factory status.
+Use `$arena`, `$no-prose` or `$statechart` in Codex and `/skill:<name>` in Pi.
+See the host adapters and the shared economy policy in the release's `docs/`.
+
 ## pstack on Hermes
 
 `plugins/pstack/hermes/port.py` makes these changes to the upstream text:

@@ -1,6 +1,7 @@
 """Build one plugin for one target into its build repo's `upstream` branch and merge into `main`, locally.
 Publishing is `push`, which needs the new upstream build's audit (see audit.py)."""
 import importlib.util
+import re
 import shutil
 import tempfile
 from dataclasses import dataclass, field
@@ -54,6 +55,27 @@ def load_hook(here: Path):
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module.port
+
+
+def validate_skills(root: Path):
+    skills = list(root.glob("skills/*/SKILL.md"))
+    if not skills:
+        raise HookError("hook produced no skills")
+    for path in skills:
+        header = path.read_text().split("---", 2)
+        if len(header) != 3 or header[0] or f"name: {path.parent.name}" not in header[1].splitlines():
+            raise HookError(f"invalid skill name or frontmatter: {path}")
+        if not re.search(r"^description: .+", header[1], re.M):
+            raise HookError(f"missing description: {path}")
+    for path in root.rglob("*.md"):
+        if ".git" in path.parts:
+            continue
+        for link in re.findall(r"\]\(([^)#]+)", path.read_text()):
+            if "://" in link or link.startswith("mailto:"):
+                continue
+            dest = (path.parent / link).resolve()
+            if not dest.is_relative_to(root.resolve()) or not dest.exists():
+                raise HookError(f"broken reference in {path}: {link}")
 
 
 def factory_stamp(root: Path) -> str:
@@ -114,7 +136,9 @@ def sync(root: Path, name: str, target: str, ref: str | None = None) -> SyncResu
         try:
             _empty(clone)
             port(src, clone, ctx)
-            if not (clone / manifest).exists():
+            if target == "agents":
+                validate_skills(clone)
+            elif not (clone / manifest).exists():
                 raise HookError(f"hook produced no {manifest}")
             (clone / "UPSTREAM").write_text(f"repo: {plugin.repo}\npath: {path}\nref: {ref}\ncommit: {sha}\n")
             (clone / "FACTORY").write_text(factory_stamp(root))

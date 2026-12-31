@@ -12,3 +12,8 @@ build_repo = "git@github.com:scotu/pstack-claude-code.git"
 plugin_key = "pstack"
 path = "harness/pstack/claude-code"
 marketplace = "scotu-pstack"
+
+[targets.agents]
+build_repo = "git@github.com:scotu/pstack-agents.git"
+plugin_key = "pstack"
+path = "pstack"

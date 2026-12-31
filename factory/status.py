@@ -34,8 +34,12 @@ def lines(root: Path, names: list[str], profiles_dir: Path,
             text = git(clone, "show", f"refs/heads/main:{LEDGER}") \
                 if ok(clone, "cat-file", "-e", f"refs/heads/main:{LEDGER}") else ""
             active = sum(1 for e in ledger.parse(text) if e.status == "active")
-            found = (install.claude_code_installed(cc_plugins, f"{spec.plugin_key}@{spec.marketplace}") if spec.marketplace
-                     else install.installed(profiles_dir, spec.plugin_key, clone))
+            if target == "agents":
+                found = install.shared_skills(spec.plugin_key)
+            elif spec.marketplace:
+                found = install.claude_code_installed(cc_plugins, f"{spec.plugin_key}@{spec.marketplace}")
+            else:
+                found = install.installed(profiles_dir, spec.plugin_key, clone)
             installs = ", ".join(f"{p}@{r[:7]}" for p, r in found)
             out.append(f"{head}: upstream {_short(clone, 'upstream')} (from {built_from[:12] or 'nothing yet'}, "
                        f"{ahead} new upstream commits on {plugin.source(target)[1]}), main {_short(clone, 'main')}, "
