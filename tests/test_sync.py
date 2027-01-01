@@ -67,6 +67,22 @@ class SyncTest(unittest.TestCase):
         self.assertEqual([e.id for e in r.reviews], ["C-001"])
         self.assertEqual((self.sb.clone / "a.txt").read_text(), "ONE\ntwo\nTHREE\n")
 
+    def test_review_notice_for_spaced_and_non_ascii_names(self):
+        entry = ("## C-001 — labels  [active]\nIntent: x\nTouches: release notes.txt\n"
+                 "## C-002 — menu  [active]\nIntent: x\nTouches: café.txt\n")
+        customize(self.sb.clone, "a.txt", "local\n", "C-001: labels", entry)
+        self.sb.write_upstream("release notes.txt", "news\n")
+        self.sb.write_upstream("café.txt", "menu\n")
+        r = build.sync(self.sb.root, "demo", "hermes")
+        self.assertEqual([e.id for e in r.reviews], ["C-001", "C-002"])
+
+    def test_conflict_keeps_the_exact_path(self):
+        name = " café notes.txt"
+        customize(self.sb.clone, name, "mine\n", "C-001: mine")
+        self.sb.write_upstream(name, "theirs\n")
+        r = build.sync(self.sb.root, "demo", "hermes")
+        self.assertEqual(r.conflicts, [name])
+
     def test_conflict_then_resolution_pushes(self):
         customize(self.sb.clone, "a.txt", "one\nmine\nthree\n", "C-001: mine")
         self.sb.write_upstream("a.txt", "one\ntheirs\nthree\n")

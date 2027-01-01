@@ -1,4 +1,5 @@
 """Thin git wrapper. Every call carries the factory's commit identity, so builds look the same on any machine."""
+import os
 import subprocess
 from pathlib import Path
 
@@ -9,8 +10,8 @@ class GitError(RuntimeError):
     pass
 
 
-def run(repo: Path, *args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", *IDENTITY, *args], cwd=repo, capture_output=True, text=True)
+def run(repo: Path, *args: str, text: bool = True) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", *IDENTITY, *args], cwd=repo, capture_output=True, text=text)
 
 
 def git(repo: Path, *args: str) -> str:
@@ -19,6 +20,15 @@ def git(repo: Path, *args: str) -> str:
         detail = (result.stderr or result.stdout).strip()
         raise GitError(f"git {' '.join(args)} failed in {repo}:\n{detail}")
     return result.stdout.strip()
+
+
+def diff_names(repo: Path, *args: str) -> list[str]:
+    """Read paths without Git quoting, whitespace trimming or newline translation."""
+    result = run(repo, "diff", "--name-only", "-z", *args, text=False)
+    if result.returncode:
+        detail = os.fsdecode(result.stderr or result.stdout).strip()
+        raise GitError(f"git diff --name-only -z {' '.join(args)} failed in {repo}:\n{detail}")
+    return [os.fsdecode(path) for path in result.stdout.split(b"\0") if path]
 
 
 def ok(repo: Path, *args: str) -> bool:
